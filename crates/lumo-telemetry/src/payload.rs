@@ -2,10 +2,11 @@
 //! `@protontech/telemetry` (`createEventPayload` in its `telemetry.js`, version 2.4.0), so CLI
 //! events land in the same tables as the Lumo web app's.
 //!
-//! The browser fills `context` from the page; a CLI has none, so the rest describes the terminal
-//! instead. What would always be empty is left out (campaign, referrer, screen, the page's
-//! address and the A/B-test `features`): it means nothing for a CLI, and the less sent the
-//! better.
+//! The browser fills `context` from the page; a CLI has none, so page, referrer, campaign and
+//! screen are left empty and the rest describes the terminal instead.
+//!
+//! Empty, but sent: the library declares every field required and always fills them, and events
+//! without them were accepted by the API but never showed up in Proton Analytics.
 
 use chrono::{DateTime, TimeZone, Utc};
 use serde_json::{Map, Value, json};
@@ -64,6 +65,11 @@ pub fn event<Tz: TimeZone>(
 where
     Tz::Offset: std::fmt::Display,
 {
+    // The library merges A/B-test `features` into the custom data and copies them to the
+    // context; the CLI has none, but keeps the keys so both kinds of event read the same.
+    let mut custom = Map::new();
+    custom.insert("features".into(), json!({}));
+    custom.extend(data);
     json!({
         "zId": z_id,
         "messageId": message_id,
@@ -74,15 +80,26 @@ where
         "clientEventTimestampLocal": now.format("%Y-%m-%dT%H:%M:%S%.3f%:z").to_string(),
         "eventType": name,
         "context": {
+            "campaign": { "name": "", "source": "", "medium": "", "term": "", "content": "" },
             // The web library's own name: the pipeline may key on it, and `eventType` and
             // `data.product` already say these events are Lumo Code's.
             "library": { "name": "proton-telemetry", "version": context.app_version },
             "browserLocale": context.locale,
-            "page": { "title": "Lumo Code" },
+            "page": {
+                "title": "Lumo Code",
+                "url": "",
+                "path": "",
+                "referrer": "",
+                "queryString": "",
+                "queryParams": {},
+            },
+            "referrer": { "type": "", "name": "", "url": "" },
+            "screen": { "width": 0, "height": 0, "density": 0 },
             "timezone": context.timezone,
             "userAgent": context.user_agent,
+            "features": {},
         },
-        "properties": { "data": data },
+        "properties": { "data": custom },
     })
 }
 
@@ -125,12 +142,13 @@ mod tests {
             "2026-11-27T10:14:03.120+01:00"
         );
         assert_eq!(e["eventType"], "lumo-code-daily-active");
-        assert_eq!(e["properties"], json!({"data": {"surface": "tui"}}));
+        assert_eq!(
+            e["properties"],
+            json!({"data": {"features": {}, "surface": "tui"}})
+        );
         assert_eq!(e["context"]["library"]["version"], "macos-lumo@0.5.9");
-        assert_eq!(e["context"]["page"], json!({"title": "Lumo Code"}));
 
-        // Every key `TelemetryEvent` and `EventContext` declare, but the ones a CLI would leave
-        // empty, and no others.
+        // Every key `TelemetryEvent` and `EventContext` declare, and no others.
         let keys = |v: &Value| {
             let mut k: Vec<_> = v.as_object().unwrap().keys().cloned().collect();
             k.sort();
@@ -150,7 +168,17 @@ mod tests {
         );
         assert_eq!(
             keys(&e["context"]),
-            ["browserLocale", "library", "page", "timezone", "userAgent"]
+            [
+                "browserLocale",
+                "campaign",
+                "features",
+                "library",
+                "page",
+                "referrer",
+                "screen",
+                "timezone",
+                "userAgent"
+            ]
         );
     }
 

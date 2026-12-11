@@ -78,6 +78,11 @@ impl ChatCompletions {
         }
     }
 
+    pub fn with_chat_completions_url(mut self, url: impl Into<String>) -> Self {
+        self.url = url.into();
+        self
+    }
+
     pub fn with_lumo(mut self, ext: LumoExtensions) -> Self {
         self.lumo = Some(ext);
         self
@@ -636,6 +641,20 @@ mod tests {
 
     fn lumo(u2l: bool) -> ChatCompletions {
         ChatCompletions::new("lumo", "https://x/api/ai/v1", None).with_lumo(LumoExtensions { u2l })
+    }
+
+    #[test]
+    fn chat_url_override_preserves_model_discovery_url() {
+        let provider = ChatCompletions::new("lumo", crate::LUMO_API_BASE_URL, None)
+            .with_chat_completions_url(crate::LUMO_CHAT_COMPLETIONS_URL);
+        assert_eq!(
+            provider.url(),
+            "https://lumo-api.proton.me/v1/chat/completions"
+        );
+        assert_eq!(
+            provider.models_url,
+            "https://lumo.proton.me/api/ai/v1/models"
+        );
     }
 
     #[test]

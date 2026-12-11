@@ -771,6 +771,15 @@ async fn require_account(cli: &Cli) -> Result<Option<(lumo_auth::Account, Option
     Ok(Some((signed_in, plan)))
 }
 
+fn chat_completions_url(base_url: &str, use_dedicated_lumo_api: bool) -> String {
+    let base_url = base_url.trim_end_matches('/');
+    if use_dedicated_lumo_api && base_url == lumo_llm::LUMO_API_BASE_URL {
+        lumo_llm::LUMO_CHAT_COMPLETIONS_URL.into()
+    } else {
+        format!("{base_url}/chat/completions")
+    }
+}
+
 fn provider(cli: &Cli, account: Option<&lumo_auth::Account>) -> Result<Chosen> {
     let all = providers()?;
     let name = cli.provider.clone().unwrap_or_else(|| "lumo".into());
@@ -812,6 +821,7 @@ fn provider(cli: &Cli, account: Option<&lumo_auth::Account>) -> Result<Chosen> {
         .clone()
         .or_else(|| cfg.api_key())
         .or_else(|| (!cfg.lumo).then(|| onboarding::saved_key(&name)).flatten());
+    let mut uses_session_token = false;
     let via_account = key.is_none() && cfg.lumo && account.is_some();
     let now = (lumo_auth::time::now_ms() / 1000) as i64;
     if key.is_none()
@@ -828,6 +838,7 @@ fn provider(cli: &Cli, account: Option<&lumo_auth::Account>) -> Result<Chosen> {
         && cfg.lumo
         && let Some(a) = account
     {
+        uses_session_token = true;
         key = Some(a.tokens.access_token.clone());
         cfg.headers.insert("x-pm-uid".into(), a.tokens.uid.clone());
         cfg.headers
@@ -835,6 +846,7 @@ fn provider(cli: &Cli, account: Option<&lumo_auth::Account>) -> Result<Chosen> {
         if cli.base_url.is_none() && name == "lumo" {
             cfg.base_url = format!("{}/ai/v1", a.api_url.trim_end_matches('/'));
         }
+        lumo_auth::proton_url(&cfg.base_url)?;
     }
     if key.is_none()
         && let Some(env) = &cfg.api_key_env
@@ -858,7 +870,13 @@ fn provider(cli: &Cli, account: Option<&lumo_auth::Account>) -> Result<Chosen> {
         lumo_core::compaction::set_window(w);
     }
     Ok(Chosen {
-        provider: Arc::new(cfg.build(&name, key, !cli.no_u2l)),
+        provider: Arc::new(
+            cfg.build(&name, key, !cli.no_u2l)
+                .with_chat_completions_url(chat_completions_url(
+                    &cfg.base_url,
+                    cfg.lumo && !uses_session_token && cli.base_url.is_none(),
+                )),
+        ),
         model,
         via_account,
         shown_account: None,
@@ -1979,6 +1997,34 @@ mod preference_tests {
     fn mouse_selection_is_configured_without_a_cli_flag() {
         assert!(Cli::try_parse_from(["lumo", "--mouse"]).is_err());
         assert!(Cli::try_parse_from(["lumo", "--mouse-selection", "classic"]).is_err());
+    }
+
+    #[test]
+    fn dedicated_chat_routing_preserves_session_staging_and_custom_endpoints() {
+        for production_base_url in [
+            "https://lumo.proton.me/api/ai/v1",
+            "https://lumo.proton.me/api/ai/v1/",
+        ] {
+            assert_eq!(
+                chat_completions_url(production_base_url, true),
+                "https://lumo-api.proton.me/v1/chat/completions"
+            );
+            assert_eq!(
+                chat_completions_url(production_base_url, false),
+                "https://lumo.proton.me/api/ai/v1/chat/completions"
+            );
+        }
+        for base_url in [
+            "https://lumo.qa.proton.black/api/ai/v1",
+            "http://localhost:1234/v1",
+        ] {
+            for use_dedicated_lumo_api in [true, false] {
+                assert_eq!(
+                    chat_completions_url(base_url, use_dedicated_lumo_api),
+                    format!("{base_url}/chat/completions")
+                );
+            }
+        }
     }
 
     #[test]

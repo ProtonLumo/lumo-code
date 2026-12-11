@@ -2660,7 +2660,7 @@ dependencies = [
 
 [[package]]
 name = "lumo-account"
-version = "0.6.2"
+version = "0.6.5"
 dependencies = [
  "futures-timer",
  "jiff",
@@ -2673,7 +2673,7 @@ dependencies = [
 
 [[package]]
 name = "lumo-auth"
-version = "0.6.2"
+version = "0.6.5"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -2696,7 +2696,7 @@ dependencies = [
 
 [[package]]
 name = "lumo-cli"
-version = "0.6.2"
+version = "0.6.5"
 dependencies = [
  "anyhow",
  "async-imap",
@@ -2735,7 +2735,7 @@ dependencies = [
 
 [[package]]
 name = "lumo-connectors"
-version = "0.6.2"
+version = "0.6.5"
 dependencies = [
  "serde",
  "serde_json",
@@ -2743,7 +2743,7 @@ dependencies = [
 
 [[package]]
 name = "lumo-core"
-version = "0.6.2"
+version = "0.6.5"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -2767,7 +2767,7 @@ dependencies = [
 
 [[package]]
 name = "lumo-crypto"
-version = "0.6.2"
+version = "0.6.5"
 dependencies = [
  "aes-kw",
  "base64 0.22.1",
@@ -2783,7 +2783,7 @@ dependencies = [
 
 [[package]]
 name = "lumo-llm"
-version = "0.6.2"
+version = "0.6.5"
 dependencies = [
  "base64 0.22.1",
  "flate2",
@@ -2806,7 +2806,7 @@ dependencies = [
 
 [[package]]
 name = "lumo-mcp"
-version = "0.6.2"
+version = "0.6.5"
 dependencies = [
  "async-trait",
  "dirs",
@@ -2829,7 +2829,7 @@ dependencies = [
 
 [[package]]
 name = "lumo-telemetry"
-version = "0.6.2"
+version = "0.6.5"
 dependencies = [
  "anyhow",
  "chrono",
@@ -2844,7 +2844,7 @@ dependencies = [
 
 [[package]]
 name = "lumo-tools"
-version = "0.6.2"
+version = "0.6.5"
 dependencies = [
  "dirs",
  "futures",
@@ -2876,7 +2876,7 @@ dependencies = [
 
 [[package]]
 name = "lumo-trace"
-version = "0.6.2"
+version = "0.6.5"
 dependencies = [
  "ed25519-dalek",
  "hex",
@@ -2889,7 +2889,7 @@ dependencies = [
 
 [[package]]
 name = "lumo-tui"
-version = "0.6.2"
+version = "0.6.5"
 dependencies = [
  "anyhow",
  "base64 0.22.1",

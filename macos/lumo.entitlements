@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Entitlements for the signed macOS lumo (.gitlab-ci.yml, lumo-mac:sign). With the hardened runtime,
+  lumo could otherwise dlopen only libraries signed with our team ID, and ONNX Runtime, which
+  `lumo privacy download-model` fetches from Microsoft's NuGet package, carries only an ad-hoc
+  linker signature: the privacy model's runtime would never load.
+-->
+<plist version="1.0">
+<dict>
+	<key>com.apple.security.cs.disable-library-validation</key>
+	<true/>
+</dict>
+</plist>

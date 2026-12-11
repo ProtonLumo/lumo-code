@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/*"]
 
 [workspace.package]
-version = "0.6.2"
+version = "0.6.5"
 edition = "2024"
 rust-version = "1.95"
 license = "GPL-3.0-or-later"
@@ -75,14 +75,14 @@ tree-sitter-typescript = "0.23"
 unicode-width = "0.2"
 windows-sys = "0.61"
 
-lumo-account = { version = "0.6.2", path = "crates/lumo-account" }
-lumo-auth = { version = "0.6.2", path = "crates/lumo-auth" }
-lumo-core = { version = "0.6.2", path = "crates/lumo-core" }
-lumo-crypto = { version = "0.6.2", path = "crates/lumo-crypto" }
-lumo-llm = { version = "0.6.2", path = "crates/lumo-llm" }
-lumo-mcp = { version = "0.6.2", path = "crates/lumo-mcp" }
-lumo-telemetry = { version = "0.6.2", path = "crates/lumo-telemetry" }
-lumo-tools = { version = "0.6.2", path = "crates/lumo-tools" }
-lumo-connectors = { version = "0.6.2", path = "crates/lumo-connectors" }
-lumo-trace = { version = "0.6.2", path = "crates/lumo-trace" }
-lumo-tui = { version = "0.6.2", path = "crates/lumo-tui" }
+lumo-account = { version = "0.6.5", path = "crates/lumo-account" }
+lumo-auth = { version = "0.6.5", path = "crates/lumo-auth" }
+lumo-core = { version = "0.6.5", path = "crates/lumo-core" }
+lumo-crypto = { version = "0.6.5", path = "crates/lumo-crypto" }
+lumo-llm = { version = "0.6.5", path = "crates/lumo-llm" }
+lumo-mcp = { version = "0.6.5", path = "crates/lumo-mcp" }
+lumo-telemetry = { version = "0.6.5", path = "crates/lumo-telemetry" }
+lumo-tools = { version = "0.6.5", path = "crates/lumo-tools" }
+lumo-connectors = { version = "0.6.5", path = "crates/lumo-connectors" }
+lumo-trace = { version = "0.6.5", path = "crates/lumo-trace" }
+lumo-tui = { version = "0.6.5", path = "crates/lumo-tui" }

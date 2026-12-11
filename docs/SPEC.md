@@ -129,6 +129,12 @@ Built-in presets (`lumo-llm/src/presets.rs`), overridable and extensible in
 | `lmstudio` | `http://localhost:1234/v1` | none |
 | `mock` | offline, scripted | none |
 
+Only production API-key chat completions use
+`https://lumo-api.proton.me/v1/chat/completions`. Model discovery and other requests keep
+their existing endpoints on `lumo.proton.me`. Signed-in accounts using session tokens keep `{account_api_url}/ai/v1`; the dedicated
+`lumo-api.proton.me` host accepts API keys only. Non-production accounts keep their account
+environment for both API-key and session-token requests.
+
 `providers.json`: `{"providers": {"<name>": {"base_url", "api_key_env", "api_key", "model",
 "context_window", "lumo", "headers", "extra_body"}}}`. A user entry with a built-in's name
 replaces it. `--base-url` and `--api-key` override per run. `context_window` is the tokens the

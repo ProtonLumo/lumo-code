@@ -24,10 +24,13 @@ pub struct Preset {
     pub lumo: bool,
 }
 
+pub const LUMO_API_BASE_URL: &str = "https://lumo.proton.me/api/ai/v1";
+pub const LUMO_CHAT_COMPLETIONS_URL: &str = "https://lumo-api.proton.me/v1/chat/completions";
+
 pub const PRESETS: &[Preset] = &[
     Preset {
         name: "lumo",
-        base_url: "https://lumo.proton.me/api/ai/v1",
+        base_url: LUMO_API_BASE_URL,
         api_key_env: Some("LUMO_API_KEY"),
         model: Some("lumo-lite"),
         lumo: true,

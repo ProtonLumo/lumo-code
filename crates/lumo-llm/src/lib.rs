@@ -15,7 +15,9 @@ pub use chat::{ChatCompletions, LumoExtensions, RESERVED_BODY_FIELDS, RESERVED_L
 pub use hermes::HermesProvider;
 pub use mock::{MockProvider, MockScript};
 pub use models::{ModelInfo, parse_models};
-pub use presets::{PRESETS, Preset, ProviderConfig, load_providers};
+pub use presets::{
+    LUMO_API_BASE_URL, LUMO_CHAT_COMPLETIONS_URL, PRESETS, Preset, ProviderConfig, load_providers,
+};
 pub use privacy::{
     ENTITIES as PII_ENTITIES, Hit, ML_ENTITIES, MlConfig, PrivacyConfig, PrivacyProvider,
     Recognizer,

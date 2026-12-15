@@ -92,6 +92,7 @@ impl Translator {
                 call,
                 preview,
                 warning,
+                ..
             } => {
                 let content = self.pending_content(preview.as_ref(), warning.as_deref());
                 vec![self.call(call, "pending", Some(content), None)]
@@ -602,6 +603,7 @@ mod tests {
             call,
             preview: None,
             warning: Some("deletes files".into()),
+            trust: false,
         });
         assert_eq!(pending[0]["sessionUpdate"], "tool_call");
         assert_eq!(pending[0]["kind"], "execute");

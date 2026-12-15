@@ -339,6 +339,8 @@ pub struct App {
     servers: Option<crate::connectors::Panel>,
     servers_tx: Option<UnboundedSender<crate::connectors::Update>>,
     pending_warning: Option<String>,
+    /// The pending call asks only because of untrusted content, in yolo: `a` trusts it.
+    pending_trust: bool,
     /// Set by the input loop: the key being handled was replayed from a paste.
     pub replayed_key: bool,
     /// When the approval box appeared, and when a key last came while it was up.
@@ -472,6 +474,7 @@ impl App {
             servers: None,
             servers_tx: None,
             pending_warning: None,
+            pending_trust: false,
             replayed_key: false,
             pending_at: None,
             pending_key_at: None,
@@ -2017,6 +2020,7 @@ impl App {
                 call,
                 preview,
                 warning,
+                trust,
             } => {
                 self.preparing.retain(|(id, _)| *id != call.id);
                 // Asked again about the same call (a mode change) keeps what was viewed.
@@ -2027,6 +2031,7 @@ impl App {
                 self.pending_at = Some(Instant::now());
                 self.pending = Some((call, preview));
                 self.pending_warning = warning;
+                self.pending_trust = trust;
                 self.sound.cue(crate::sound::Cue::Ask);
             }
             Event::Question { call, questions } => {
@@ -4446,6 +4451,14 @@ impl App {
                     key("a", theme::ok()),
                     Span::styled(
                         format!(" always allow {} this session  ", tool_label(&call.name)),
+                        theme::muted(),
+                    ),
+                ]);
+            } else if self.pending_trust {
+                keys.extend([
+                    key("a", theme::ok()),
+                    Span::styled(
+                        " trust what was read; stop asking in yolo this session  ",
                         theme::muted(),
                     ),
                 ]);

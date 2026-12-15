@@ -513,6 +513,7 @@ impl Server {
                     call,
                     preview,
                     warning,
+                    trust,
                 } => {
                     let tool_call = (live.view.lock().unwrap()).permission_call(
                         &call,
@@ -523,7 +524,11 @@ impl Server {
                         live.clone(),
                         call.id,
                         tool_call,
-                        warning.is_none(),
+                        match (&warning, trust) {
+                            (None, _) => Always::Tool,
+                            (Some(_), true) => Always::Trust,
+                            (Some(_), false) => Always::No,
+                        },
                     );
                     tokio::spawn(ask);
                 }
@@ -581,14 +586,19 @@ impl Server {
         live: Arc<Live>,
         call_id: String,
         tool_call: Value,
-        can_always: bool,
+        always: Always,
     ) {
         let mut options =
             vec![json!({ "optionId": "allow", "name": "Allow", "kind": "allow_once" })];
-        if can_always {
+        let name = match always {
+            Always::Tool => Some("Always allow this tool"),
+            Always::Trust => Some("Trust what was read; stop asking in yolo this session"),
+            Always::No => None,
+        };
+        if let Some(name) = name {
             options.push(json!({
                 "optionId": "always",
-                "name": "Always allow this tool",
+                "name": name,
                 "kind": "allow_always",
             }));
         }
@@ -1014,6 +1024,17 @@ fn command(live: &Live, text: &str) -> Option<Command> {
             Command::Prompt(t.expand(arg))
         }
     })
+}
+
+/// What "always" means for an approval, if it's offered.
+#[derive(Clone, Copy)]
+enum Always {
+    /// Allow the tool for the rest of the session.
+    Tool,
+    /// Trust the untrusted content the session read, so yolo stops asking.
+    Trust,
+    /// Not offered: the call is being double-checked.
+    No,
 }
 
 #[cfg(test)]

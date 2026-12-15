@@ -230,7 +230,7 @@ impl ChatCompletions {
         }
         if lumo {
             body["reasoning_effort"] = json!(if req.reasoning { "high" } else { "none" });
-            let mut ext = json!({ "client_type": "api" });
+            let mut ext = json!({ "client_type": "lumo_code" });
             if let Some(e) = enc {
                 let crypto = |e: lumo_crypto::Error| LlmError::Crypto(e.to_string());
                 let provider = new_pgp_provider();
@@ -792,7 +792,7 @@ mod tests {
             b["tools"][1]["function"]["parameters"]["$schema"],
             JSON_SCHEMA_DRAFT
         );
-        assert_eq!(b["lumo"]["client_type"], "api");
+        assert_eq!(b["lumo"], json!({"client_type": "lumo_code"}));
         assert_eq!(p.url(), "https://x/api/ai/v1/chat/completions");
     }
 
@@ -843,6 +843,7 @@ mod tests {
         let call: Value = serde_json::from_slice(&plain).unwrap();
         assert_eq!(call["arguments"]["path"], "a.rs");
         assert!(b["messages"][3].get("tool_call_id").is_none());
+        assert_eq!(b["lumo"]["client_type"], "lumo_code");
         assert!(b["lumo"]["request_key"].as_str().unwrap().len() > 100);
         assert_eq!(b["lumo"]["request_id"], enc.request_id().to_string());
     }

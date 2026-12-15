@@ -323,6 +323,7 @@ fn approval_prompt_with_diff() {
         call: call("c1", "filesystem__fs_edit", "src/lib.rs", Effect::Write),
         preview: Some(Detail::Diff(DIFF.into())),
         warning: None,
+        trust: false,
     });
     insta::assert_snapshot!(t.text());
     t.app.settle_prompt();
@@ -1606,6 +1607,7 @@ fn the_tab_title_shows_whether_lumo_works_needs_you_or_waits() {
         call: run.clone(),
         preview: None,
         warning: None,
+        trust: false,
     });
     assert_eq!(t.app.terminal_title().as_deref(), Some("✱ Lumo · demo"));
     t.key(KeyCode::Char('y'), KeyModifiers::NONE);
@@ -1885,8 +1887,32 @@ fn dangerous_command_is_double_checked() {
         call: call("c1", "bash__run", "rm -rf target", Effect::Execute),
         preview: None,
         warning: Some("deletes files recursively without asking".into()),
+        trust: false,
     });
     insta::assert_snapshot!(t.text());
+}
+
+#[test]
+fn untrusted_content_in_yolo_offers_to_trust_the_session() {
+    let why = "can send data out, after this session read untrusted content (web__fetch) that \
+               could be steering it";
+    for trust in [true, false] {
+        let mut t = Term::new(140, 14);
+        t.event(Event::ToolPending {
+            call: call("c1", "bash__run", "cargo build", Effect::Execute),
+            preview: None,
+            warning: Some(why.into()),
+            trust,
+        });
+        let text = t.text();
+        assert!(text.contains("⚠ this can send data out"), "{text}");
+        assert_eq!(
+            text.contains("trust what was read; stop asking in yolo this session"),
+            trust,
+            "{text}"
+        );
+        assert!(!text.contains("always allow"), "{text}");
+    }
 }
 
 #[test]

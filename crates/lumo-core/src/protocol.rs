@@ -337,6 +337,11 @@ pub enum Event {
         preview: Option<Detail>,
         /// Why this call is being double-checked (a destructive-looking command), if it is.
         warning: Option<String>,
+        /// The only reason to ask is untrusted content the session read, in yolo mode: approving
+        /// with `always` trusts that content for the session, so yolo stops asking until
+        /// something new exposes it.
+        #[serde(default)]
+        trust: bool,
     },
     /// The model asked the user something (`user__ask`); answer with [`Control::Answer`].
     Question {

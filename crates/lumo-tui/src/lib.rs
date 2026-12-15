@@ -906,6 +906,7 @@ mod tests {
             call,
             preview: None,
             warning: None,
+            trust: false,
         });
         let (_, live, cursor) = app.view(80, 30);
         let live = plain_rows(&live);
@@ -1188,6 +1189,7 @@ mod approval_tests {
             },
             preview,
             warning: None,
+            trust: false,
         });
     }
 
@@ -1304,6 +1306,7 @@ mod approval_tests {
             },
             preview: None,
             warning: Some("can send data out, after reading ".repeat(20)),
+            trust: false,
         });
         app.settle_prompt();
         let shown = rows(&mut app, 80, 20);
@@ -1457,6 +1460,7 @@ mod approval_tests {
             },
             preview: None,
             warning: Some("can send data out, after reading ".repeat(20)),
+            trust: false,
         });
         app.settle_prompt();
         app.live(80, 20);

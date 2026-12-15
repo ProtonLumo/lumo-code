@@ -96,7 +96,11 @@ Once a session has read a web page, an MCP tool's result, the output of a comman
 from the network (`curl`, `gh`, a URL), or used Lumo's web search, that content could be steering
 the agent. From then on, for the rest of the session (resuming included), Lumo Code asks before:
 
-- running commands and fetching URLs, since they can send your files or keys out;
+- running commands and fetching URLs, since they can send your files or keys out. A command
+  made only of programs that read (`ls`, `cat`, `grep`, `rg`, `find` without `-exec` or
+  `-delete`, `head`, `wc` and the like) doesn't ask: it can't send anything or change a file.
+  One with a `>`, or with quotes, `\`, `$`, `{` or a glob (`*`, `?`, `[`) in its arguments, still
+  asks, since the shell rewrites those before the program sees them;
 - calling an MCP tool that isn't read-only with something the session read somewhere else: a
   file, a command's output, a page, or another server's result, even a piece of it, or base64- or
   hex-encoded. The question says what would be sent and where it came from;
@@ -122,6 +126,14 @@ This applies in every mode, including auto-edit and yolo, and after **a**. The o
 fetching a link that appeared word for word in a page the agent fetched, up to 20 times. An
 `allow` rule you wrote in `permissions.json` still lets its calls run. In `lumo -p` and other
 runs with nobody to ask, these calls are refused.
+
+In yolo mode the question offers **a** to trust what the session has read so far: yolo then stops
+asking for this reason for the rest of the session, until content comes from a source it hasn't
+trusted yet (say, the first page fetched after a `curl`, another MCP server's result, or a message
+from another session), which asks again. More of the same kind, such as a second page, doesn't.
+Commands that are [always checked](#commands-that-are-always-checked) and arguments with hidden
+characters still ask. Trusting isn't kept when you resume the session. In ACP editors it's the
+"Trust what was read" option.
 
 What a subagent (`agent__explore`) read counts as read by the session that started it, and so
 does one that failed or was stopped. A message from another session that had read such content

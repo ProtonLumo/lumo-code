@@ -624,7 +624,7 @@ mod tests {
                     idle += 1;
                     let next = match idle {
                         1 => Control::send(format!("!tool {NAME} {args}")),
-                        2 => Control::send("!tool bash__run {\"command\":\"echo hi\"}"),
+                        2 => Control::send("!tool bash__run {\"command\":\"date\"}"),
                         _ => Control::Shutdown,
                     };
                     h.controls.send(next).unwrap();

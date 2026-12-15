@@ -135,6 +135,9 @@ their existing endpoints on `lumo.proton.me`. Signed-in accounts using session t
 `lumo-api.proton.me` host accepts API keys only. Non-production accounts keep their account
 environment for both API-key and session-token requests.
 
+Lumo requests set `lumo.client_type` to `lumo_code` so the backend can distinguish Lumo Code traffic
+in observability.
+
 `providers.json`: `{"providers": {"<name>": {"base_url", "api_key_env", "api_key", "model",
 "context_window", "lumo", "headers", "extra_body"}}}`. A user entry with a built-in's name
 replaces it. `--base-url` and `--api-key` override per run. `context_window` is the tokens the
